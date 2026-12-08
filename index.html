@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="icon" href="data:," />
+    <title>国立国会図書館デジタルコレクション 個人無料リスト</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#f4f6f8; --surface:#ffffff; --surface2:#eef1f5; --ink:#1c2430; --muted:#5b6a7d;
+        --line:#d5dce4; --accent:#1d4e89; --accent-ink:#ffffff; --accent-soft:#dce9f7;
+        --free:#0e6b3a; --free-bg:#e2f3e8; --reg:#8a5a00; --reg-bg:#fdf0d3;
+        --chip:#eef1f5; --chip-on:#1d4e89; --focus:#e07b00;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#12161c; --surface:#1b212b; --surface2:#232b38; --ink:#e8edf3; --muted:#9fb0c3;
+          --line:#333f4f; --accent:#6ea8e8; --accent-ink:#0d1522; --accent-soft:#24344a;
+          --free:#7fd6a4; --free-bg:#173527; --reg:#f2cd7e; --reg-bg:#3d2f10;
+          --chip:#232b38; --chip-on:#6ea8e8; --focus:#ffb35c;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{ margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;
+        line-height:1.65; }
+      a{ color:var(--accent); }
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+      .wrap{ max-width:1080px; margin:0 auto; padding:20px 16px 48px; }
+      h1{ font-size:1.55rem; line-height:1.4; margin:4px 0 8px; letter-spacing:.01em; }
+      .lead{ color:var(--muted); margin:0 0 16px; font-size:.98rem; }
+      .tiers{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:0 0 20px; }
+      .tier{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+      .tier h2{ font-size:1rem; margin:0 0 6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .tier p{ margin:0; font-size:.9rem; color:var(--muted); }
+      .badge{ display:inline-block; font-size:.78rem; font-weight:700; padding:2px 10px; border-radius:999px; white-space:nowrap; }
+      .badge-free{ background:var(--free-bg); color:var(--free); }
+      .badge-reg{ background:var(--reg-bg); color:var(--reg); }
+      .controls{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+      .search-row{ display:flex; gap:10px; flex-wrap:wrap; }
+      .search-box{ flex:1 1 260px; position:relative; }
+      .search-box input{ width:100%; padding:10px 40px 10px 14px; font-size:1rem; border:1.5px solid var(--line);
+        border-radius:8px; background:var(--surface); color:var(--ink); }
+      .search-box input::placeholder{ color:var(--muted); }
+      .search-box input::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; display:none; }
+      .clear-btn{ position:absolute; right:4px; top:50%; transform:translateY(-50%); border:0; background:transparent;
+        color:var(--muted); font-size:1.15rem; width:36px; height:36px; min-height:36px; border-radius:50%; cursor:pointer; display:none; }
+      .clear-btn.show{ display:block; }
+      .ndl-btn{ background:var(--accent); color:var(--accent-ink); border:1.5px solid var(--accent); border-radius:8px;
+        padding:10px 18px; font-size:1rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+      .ndl-btn:hover{ opacity:.88; }
+      .search-hint{ font-size:.85rem; color:var(--muted); margin:10px 2px 0; }
+      .empty .read-link{ margin:12px 6px 0; }
+      .sort-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-top:12px; }
+      .field{ display:flex; flex-direction:column; gap:4px; }
+      .field label{ font-size:.8rem; font-weight:700; color:var(--muted); }
+      .field select{ padding:8px 10px; font-size:.95rem; border:1.5px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); min-height:2.5rem; }
+      .dir-btn{ border:1.5px solid var(--line); background:var(--surface2); color:var(--ink); border-radius:8px;
+        padding:8px 14px; font-size:.95rem; cursor:pointer; min-height:2.5rem; }
+      .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+      .chips .chips-label{ font-size:.8rem; font-weight:700; color:var(--muted); align-self:center; margin-right:2px; }
+      .chip{ border:1.5px solid var(--line); background:var(--chip); color:var(--ink); border-radius:999px;
+        padding:6px 14px; font-size:.88rem; cursor:pointer; min-height:2.25rem; }
+      .chip[aria-pressed="true"]{ background:var(--chip-on); border-color:var(--chip-on); color:var(--accent-ink); font-weight:700; }
+      .count{ font-size:.92rem; color:var(--muted); margin:10px 2px; }
+      .count strong{ color:var(--ink); }
+      .table-card{ background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+      table{ width:100%; border-collapse:collapse; font-size:.95rem; }
+      thead th{ background:var(--surface2); text-align:left; padding:0; border-bottom:2px solid var(--line); white-space:nowrap; }
+      thead th button{ all:unset; display:flex; align-items:center; gap:6px; width:100%; padding:11px 12px; cursor:pointer;
+        font-weight:700; font-size:.88rem; color:var(--ink); min-height:2.75rem; box-sizing:border-box; }
+      thead th button:focus-visible{ outline:3px solid var(--focus); outline-offset:-3px; }
+      thead th .arrow{ font-size:.75rem; color:var(--accent); min-width:1em; }
+      thead th[aria-sort="ascending"] button, thead th[aria-sort="descending"] button{ color:var(--accent); }
+      tbody td{ padding:12px; border-bottom:1px solid var(--line); vertical-align:top; }
+      tbody tr:last-child td{ border-bottom:0; }
+      .t-title{ font-weight:700; font-size:1rem; }
+      .t-note{ display:block; font-weight:400; font-size:.82rem; color:var(--muted); margin-top:2px; }
+      .t-year{ white-space:nowrap; }
+      .read-link{ display:inline-block; font-weight:700; text-decoration:none; border:1.5px solid var(--accent);
+        color:var(--accent); border-radius:8px; padding:6px 12px; font-size:.88rem; white-space:nowrap; }
+      .read-link:hover{ background:var(--accent-soft); }
+      .empty{ padding:36px 16px; text-align:center; color:var(--muted); }
+      .empty button{ margin-top:10px; border:1.5px solid var(--accent); background:transparent; color:var(--accent);
+        border-radius:8px; padding:8px 16px; font-size:.95rem; cursor:pointer; }
+      footer{ margin-top:22px; font-size:.86rem; color:var(--muted); }
+      footer h2{ font-size:.95rem; color:var(--ink); margin:0 0 6px; }
+      footer ul{ margin:6px 0; padding-left:1.2em; }
+      footer li{ margin:3px 0; }
+      @media (max-width:720px){
+        .tiers{ grid-template-columns:1fr; }
+        h1{ font-size:1.3rem; }
+        .table-card{ background:transparent; border:0; overflow:visible; }
+        table, tbody, tr, td{ display:block; width:100%; }
+        thead{ display:none; }
+        tbody tr{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+        tbody td{ border:0; padding:3px 0; }
+        td.c-title{ padding-bottom:6px; }
+        td.c-meta{ font-size:.9rem; color:var(--muted); }
+        td.c-meta .lbl{ font-weight:700; color:var(--ink); margin-right:4px; }
+        td.c-read{ padding-top:8px; }
+        .read-link{ padding:9px 16px; }
+      }
+      @media (min-width:721px){
+        td.c-meta .lbl{ display:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>国立国会図書館デジタルコレクション<br />個人が無料で読めるリスト</h1>
+      <p class="lead">国立国会図書館デジタルコレクション（NDLデジタルコレクション）の中から、自宅のパソコン・タブレットで<strong>無料</strong>で読める代表的な資料を集めました。検索窓にキーワードを入れると、<strong>NDLデジタルコレクション全体（約678万点）</strong>を検索できます（このページの代表作リストも同時に絞り込まれます）。著者別・出版社別・ジャンル別に並べ替えもできます。</p>
+
+      <div class="tiers">
+        <section class="tier">
+          <h2><span class="badge badge-free">インターネット公開</span> 登録なしで読める</h2>
+          <p>著作権の保護期間が終わったことなどが確認できた資料です。ログインなしで、誰でもそのまま読めます。このリストの中心です。</p>
+        </section>
+        <section class="tier">
+          <h2><span class="badge badge-reg">個人送信</span> 無料登録で読める</h2>
+          <p>絶版などで入手が難しい資料を、国立国会図書館の「登録利用者（本登録）」が自宅で読める仕組みです。登録は無料で、日本国内に住んでいる方が対象です。利用には個人送信の利用規約への同意が必要です。</p>
+        </section>
+      </div>
+
+      <section class="controls" aria-label="検索と並べ替え">
+        <form class="search-row" id="ndlForm" action="https://dl.ndl.go.jp/search/searchResult" method="get" target="_blank" rel="noopener">
+          <input type="hidden" name="pageNum" value="0" />
+          <input type="hidden" name="pageSize" value="20" />
+          <input type="hidden" name="sortKey" value="SCORE" />
+          <input type="hidden" name="fullText" value="true" />
+          <input type="hidden" name="includeVolumeNum" value="true" />
+          <input type="hidden" name="displayMode" value="list" />
+          <input type="hidden" name="accessRestrictions" value="internet" />
+          <input type="hidden" name="accessRestrictions" value="ooc" />
+          <input type="hidden" name="accessRestrictions" value="inlibrary" />
+          <div class="search-box">
+            <input type="search" id="q" name="keyword" placeholder="キーワードで探す（タイトル・著者名など）" aria-label="キーワード検索" autocomplete="off" />
+            <button type="button" class="clear-btn" id="clearQ" aria-label="検索をクリア">×</button>
+          </div>
+          <button type="submit" class="ndl-btn">NDL全体を検索（約678万点）</button>
+        </form>
+        <p class="search-hint">「NDL全体を検索」ボタンか Enter キーで、入力したキーワードで国立国会図書館デジタルコレクション全体（約678万点）の検索結果が新しいタブで開きます。キーワードを入力すると、この下の代表作リスト（30件）も同時に絞り込まれます。</p>
+        <div class="sort-row">
+          <div class="field">
+            <label for="sortKey">並べ替え</label>
+            <select id="sortKey">
+              <option value="author">著者別</option>
+              <option value="publisher">出版社別</option>
+              <option value="genre">ジャンル別</option>
+              <option value="title">タイトル別</option>
+              <option value="year">刊年順</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="accessFilter">公開区分</label>
+            <select id="accessFilter">
+              <option value="">すべて</option>
+              <option value="net">インターネット公開のみ</option>
+              <option value="personal">個人送信のみ</option>
+            </select>
+          </div>
+          <button type="button" class="dir-btn" id="dirBtn" aria-label="昇順・降順を切り替え">昇順 ↑</button>
+        </div>
+        <div class="chips" id="genreChips" role="group" aria-label="ジャンルで絞り込み">
+          <span class="chips-label">ジャンル:</span>
+          <button type="button" class="chip" aria-pressed="true" data-genre="">すべて</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="小説">小説</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="短編">短編</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="児童・童話">児童・童話</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="詩歌">詩歌</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="古典">古典</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="思想・教育">思想・教育</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="歴史・伝記">歴史・伝記</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="科学・実用">科学・実用</button>
+          <button type="button" class="chip" aria-pressed="false" data-genre="随筆・芸術">随筆・芸術</button>
+        </div>
+      </section>
+
+      <p class="count" id="count" role="status">全 <strong>30</strong> 件中 <strong>30</strong> 件を表示</p>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th data-key="title" aria-sort="none"><button type="button">タイトル <span class="arrow"></span></button></th>
+              <th data-key="author" aria-sort="ascending"><button type="button">著者 <span class="arrow">↑</span></button></th>
+              <th data-key="publisher" aria-sort="none"><button type="button">出版社 <span class="arrow"></span></button></th>
+              <th data-key="year" aria-sort="none"><button type="button">刊年 <span class="arrow"></span></button></th>
+              <th data-key="genre" aria-sort="none"><button type="button">ジャンル <span class="arrow"></span></button></th>
+              <th data-key="access" aria-sort="none"><button type="button">公開区分 <span class="arrow"></span></button></th>
+              <th><span style="display:block;padding:11px 12px;font-size:.88rem;">読む</span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+          <tr><td class="c-title"><span class="t-title">将軍：他八篇</span><span class="t-note">『羅生門』『鼻』『藪の中』など9編収録</span></td><td class="c-meta"><span class="lbl">著者:</span>芥川龍之介</td><td class="c-meta"><span class="lbl">出版社:</span>新潮社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1922年</td><td class="c-meta"><span class="lbl">ジャンル:</span>短編</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/pid/936266" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">羅生門</span><span class="t-note">短編集。表題作のほか『鼻』収録</span></td><td class="c-meta"><span class="lbl">著者:</span>芥川龍之介</td><td class="c-meta"><span class="lbl">出版社:</span>阿蘭陀書房</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1917年</td><td class="c-meta"><span class="lbl">ジャンル:</span>短編</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E7%BE%85%E7%94%9F%E9%96%80%20%E8%8A%A5%E5%B7%9D%E9%BE%8D%E4%B9%8B%E4%BB%8B%20%E9%98%BF%E8%98%AD%E9%99%80%E6%9B%B8%E6%88%BF" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">一房の葡萄</span><span class="t-note">少年を描いた短編・童話集</span></td><td class="c-meta"><span class="lbl">著者:</span>有島武郎</td><td class="c-meta"><span class="lbl">出版社:</span>叢文閣</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1922年</td><td class="c-meta"><span class="lbl">ジャンル:</span>児童・童話</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E4%B8%80%E6%88%BF%E3%81%AE%E8%91%A1%E8%90%84%20%E6%9C%89%E5%B3%B6%E6%AD%A6%E9%83%8E" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">万葉集</span><span class="t-note">現存する最古の歌集。NDLに複数の旧版・古典籍あり</span></td><td class="c-meta"><span class="lbl">著者:</span>大伴家持 ほか（編）</td><td class="c-meta"><span class="lbl">出版社:</span>—</td><td class="c-meta t-year"><span class="lbl">刊年:</span>—</td><td class="c-meta"><span class="lbl">ジャンル:</span>古典</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E4%B8%87%E8%91%89%E9%9B%86" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">茶の本</span><span class="t-note">村岡博訳、岩波文庫版。日本文化を英語で説いた名著の翻訳</span></td><td class="c-meta"><span class="lbl">著者:</span>岡倉天心</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1929年</td><td class="c-meta"><span class="lbl">ジャンル:</span>随筆・芸術</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E8%8C%B6%E3%81%AE%E6%9C%AC%20%E5%B2%A1%E5%80%89%E5%A4%A9%E5%BF%83%20%E5%B2%A9%E6%B3%A2%E6%96%87%E5%BA%AB" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">金色夜叉</span><span class="t-note">熱海の場面で知られる長編</span></td><td class="c-meta"><span class="lbl">著者:</span>尾崎紅葉</td><td class="c-meta"><span class="lbl">出版社:</span>春陽堂</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1903年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E9%87%91%E8%89%B2%E5%A4%9C%E5%8F%89%20%E5%B0%BE%E5%B4%8E%E7%B4%85%E8%91%89" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">方丈記</span><span class="t-note">無常観で知られる随筆</span></td><td class="c-meta"><span class="lbl">著者:</span>鴨長明</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>—</td><td class="c-meta"><span class="lbl">ジャンル:</span>古典</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%96%B9%E4%B8%88%E8%A8%98%20%E9%B4%A8%E9%95%B7%E6%98%8E" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">徒然草</span><span class="t-note">兼好法師の随筆</span></td><td class="c-meta"><span class="lbl">著者:</span>兼好法師</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>—</td><td class="c-meta"><span class="lbl">ジャンル:</span>古典</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E5%BE%92%E7%84%B6%E8%8D%89%20%E5%85%BC%E5%A5%BD%E6%B3%95%E5%B8%AB" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">五重塔</span><span class="t-note">職人の意地を描く短編</span></td><td class="c-meta"><span class="lbl">著者:</span>幸田露伴</td><td class="c-meta"><span class="lbl">出版社:</span>博文館</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1892年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E4%BA%94%E9%87%8D%E5%A1%94%20%E5%B9%B8%E7%94%B0%E9%9C%B2%E4%BC%B4" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">若菜集</span><span class="t-note">藤村の第一詩集</span></td><td class="c-meta"><span class="lbl">著者:</span>島崎藤村</td><td class="c-meta"><span class="lbl">出版社:</span>春陽堂</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1897年</td><td class="c-meta"><span class="lbl">ジャンル:</span>詩歌</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E8%8B%A5%E8%8F%9C%E9%9B%86%20%E5%B3%B6%E5%B4%8E%E8%97%A4%E6%9D%91" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">解体新書</span><span class="t-note">『ターヘル・アナトミア』の翻訳書</span></td><td class="c-meta"><span class="lbl">著者:</span>杉田玄白 ほか（訳）</td><td class="c-meta"><span class="lbl">出版社:</span>須原屋市兵衛</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1774年</td><td class="c-meta"><span class="lbl">ジャンル:</span>科学・実用</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E8%A7%A3%E4%BD%93%E6%96%B0%E6%9B%B8%20%E6%9D%89%E7%94%B0%E7%8E%84%E7%99%BD" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">枕草子</span><span class="t-note">「春はあけぼの」で知られる随筆</span></td><td class="c-meta"><span class="lbl">著者:</span>清少納言</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>—</td><td class="c-meta"><span class="lbl">ジャンル:</span>古典</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%9E%95%E8%8D%89%E5%AD%90%20%E6%B8%85%E5%B0%91%E7%B4%8D%E8%A8%80" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">走れメロス</span><span class="t-note">短編集。表題作収録</span></td><td class="c-meta"><span class="lbl">著者:</span>太宰治</td><td class="c-meta"><span class="lbl">出版社:</span>新潮社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1940年</td><td class="c-meta"><span class="lbl">ジャンル:</span>短編</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E8%B5%B0%E3%82%8C%E3%83%A1%E3%83%AD%E3%82%B9%20%E5%A4%AA%E5%AE%B0%E6%B2%BB%20%E6%96%B0%E6%BD%AE%E7%A4%BE" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">こころ</span><span class="t-note">「先生と私」ほか三部構成</span></td><td class="c-meta"><span class="lbl">著者:</span>夏目漱石</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1914年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E3%81%93%E3%81%93%E3%82%8D%20%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3%20%E5%B2%A9%E6%B3%A2%E6%9B%B8%E5%BA%97" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">それから</span><span class="t-note">前期三部作のひとつ</span></td><td class="c-meta"><span class="lbl">著者:</span>夏目漱石</td><td class="c-meta"><span class="lbl">出版社:</span>朝日新聞社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1910年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E3%81%9D%E3%82%8C%E3%81%8B%E3%82%89%20%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">吾輩は猫である</span><span class="t-note">漱石の長編デビュー作</span></td><td class="c-meta"><span class="lbl">著者:</span>夏目漱石</td><td class="c-meta"><span class="lbl">出版社:</span>大倉書店・服部書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1905年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E5%90%BE%E8%BC%A9%E3%81%AF%E7%8C%AB%E3%81%A7%E3%81%82%E3%82%8B%20%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">三四郎</span><span class="t-note">前期三部作のひとつ</span></td><td class="c-meta"><span class="lbl">著者:</span>夏目漱石</td><td class="c-meta"><span class="lbl">出版社:</span>朝日新聞社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1909年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E4%B8%89%E5%9B%9B%E9%83%8E%20%E5%A4%8F%E7%9B%AE%E6%BC%B1%E7%9F%B3" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">鶉籠（うずらかご）</span><span class="t-note">『坊っちゃん』『草枕』収録</span></td><td class="c-meta"><span class="lbl">著者:</span>夏目漱石</td><td class="c-meta"><span class="lbl">出版社:</span>春陽堂</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1907年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/pid/885509" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">武士道</span><span class="t-note">矢内原忠雄訳、岩波文庫版</span></td><td class="c-meta"><span class="lbl">著者:</span>新渡戸稲造</td><td class="c-meta"><span class="lbl">出版社:</span>岩波書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1938年</td><td class="c-meta"><span class="lbl">ジャンル:</span>思想・教育</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%AD%A6%E5%A3%AB%E9%81%93%20%E6%96%B0%E6%B8%A1%E6%88%B8%E7%A8%B2%E9%80%A0%20%E5%B2%A9%E6%B3%A2%E6%96%87%E5%BA%AB" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">たけくらべ・十三夜</span><span class="t-note">一葉の代表作2編</span></td><td class="c-meta"><span class="lbl">著者:</span>樋口一葉</td><td class="c-meta"><span class="lbl">出版社:</span>ポプラ社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1966年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/pid/1656021" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">一葉全集</span><span class="t-note">『たけくらべ』『にごりえ』『十三夜』収録</span></td><td class="c-meta"><span class="lbl">著者:</span>樋口一葉</td><td class="c-meta"><span class="lbl">出版社:</span>博文館</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1911年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/pid/1088069" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">学問のすすめ</span><span class="t-note">明治文化叢書版。「天は人の上に人を造らず…」</span></td><td class="c-meta"><span class="lbl">著者:</span>福沢諭吉</td><td class="c-meta"><span class="lbl">出版社:</span>日本評論社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1941年</td><td class="c-meta"><span class="lbl">ジャンル:</span>思想・教育</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/pid/1276936" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">窮理図解</span><span class="t-note">物理学の啓蒙書</span></td><td class="c-meta"><span class="lbl">著者:</span>福沢諭吉</td><td class="c-meta"><span class="lbl">出版社:</span>慶應義塾出版局</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1868年</td><td class="c-meta"><span class="lbl">ジャンル:</span>科学・実用</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E7%AA%AE%E7%90%86%E5%9B%B3%E8%A7%A3%20%E7%A6%8F%E6%B2%A2%E8%AB%AD%E5%90%89" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">福翁自伝</span><span class="t-note">諭吉の自伝</span></td><td class="c-meta"><span class="lbl">著者:</span>福沢諭吉</td><td class="c-meta"><span class="lbl">出版社:</span>時事新報社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1899年</td><td class="c-meta"><span class="lbl">ジャンル:</span>歴史・伝記</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E7%A6%8F%E7%BF%81%E8%87%AA%E4%BC%9D%20%E7%A6%8F%E6%B2%A2%E8%AB%AD%E5%90%89" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">浮雲</span><span class="t-note">日本近代小説の出発点とされる作品</span></td><td class="c-meta"><span class="lbl">著者:</span>二葉亭四迷</td><td class="c-meta"><span class="lbl">出版社:</span>金港堂</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1887年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%B5%AE%E9%9B%B2%20%E4%BA%8C%E8%91%89%E4%BA%AD%E5%9B%9B%E8%BF%B7" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">宮沢賢治全集 第3巻</span><span class="t-note">『銀河鉄道の夜』収録</span></td><td class="c-meta"><span class="lbl">著者:</span>宮沢賢治</td><td class="c-meta"><span class="lbl">出版社:</span>文圃堂書店</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1934年</td><td class="c-meta"><span class="lbl">ジャンル:</span>児童・童話</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E5%AE%AE%E6%B2%A2%E8%B3%A2%E6%B2%BB%E5%85%A8%E9%9B%86%20%E9%8A%80%E6%B2%B3%E9%89%84%E9%81%93%E3%81%AE%E5%A4%9C" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">注文の多い料理店</span><span class="t-note">賢治の童話集</span></td><td class="c-meta"><span class="lbl">著者:</span>宮沢賢治</td><td class="c-meta"><span class="lbl">出版社:</span>杜陵出版部</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1924年</td><td class="c-meta"><span class="lbl">ジャンル:</span>児童・童話</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%B3%A8%E6%96%87%E3%81%AE%E5%A4%9A%E3%81%84%E6%96%99%E7%90%86%E5%BA%97%20%E5%AE%AE%E6%B2%A2%E8%B3%A2%E6%B2%BB" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">山椒大夫</span><span class="t-note">歴史小説の短編</span></td><td class="c-meta"><span class="lbl">著者:</span>森鴎外</td><td class="c-meta"><span class="lbl">出版社:</span>新潮社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1915年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-reg">個人送信</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E5%B1%B1%E6%A4%92%E5%A4%A7%E5%A4%AB%20%E6%A3%AE%E9%B4%8E%E5%A4%96" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">水沫集（みなわしゅう）</span><span class="t-note">処女作集。『舞姫』収録</span></td><td class="c-meta"><span class="lbl">著者:</span>森鴎外</td><td class="c-meta"><span class="lbl">出版社:</span>春陽堂</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1892年</td><td class="c-meta"><span class="lbl">ジャンル:</span>小説</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E6%B0%B4%E6%B2%AB%E9%9B%86%20%E6%A3%AE%E9%B4%8E%E5%A4%96" target="_blank" rel="noopener">読む ↗</a></td></tr>
+          <tr><td class="c-title"><span class="t-title">みだれ髪</span><span class="t-note">晶子の第一歌集</span></td><td class="c-meta"><span class="lbl">著者:</span>与謝野晶子</td><td class="c-meta"><span class="lbl">出版社:</span>東京新詩社</td><td class="c-meta t-year"><span class="lbl">刊年:</span>1901年</td><td class="c-meta"><span class="lbl">ジャンル:</span>詩歌</td><td class="c-meta"><span class="badge badge-free">インターネット公開</span></td><td class="c-read"><a class="read-link" href="https://dl.ndl.go.jp/ja/search?query=%E3%81%BF%E3%81%A0%E3%82%8C%E9%AB%AA%20%E4%B8%8E%E8%AC%9D%E9%87%8E%E6%99%B6%E5%AD%90" target="_blank" rel="noopener">読む ↗</a></td></tr>
+        </tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          この代表作リスト（30件）の中には、条件に合う資料がありませんでした。<br />
+          <a class="read-link" id="emptyNdl" href="https://dl.ndl.go.jp/ja/search" target="_blank" rel="noopener">NDL全体で検索する ↗</a>
+          <button type="button" id="resetBtn">検索と絞り込みをリセット</button>
+        </div>
+      </div>
+
+      <footer>
+        <h2>使い方と注意</h2>
+        <ul>
+          <li>検索窓の「NDL全体を検索」を押す（または Enter キーを押す）と、キーワードで国立国会図書館デジタルコレクション全体（約678万点）の検索結果が開きます。このページのリストは代表作30件のみで、検索窓の下の絞り込みはその30件が対象です。</li>
+          <li>「読む」を押すと、国立国会図書館デジタルコレクションの該当資料（または検索結果）が開きます。</li>
+          <li>公開範囲は<strong>同じ作品でも版（出版社・刊年）によって違います</strong>。この表の公開区分は収録した版の目安です。最終的には、開いた先のページに表示される「公開範囲」が正です。</li>
+          <li>個人送信の利用方法・登録手続きは、国立国会図書館の案内をご確認ください。</li>
+          <li>収録は2026年12月時点の情報に基づきます。資料の追加や公開範囲の変更で内容が変わることがあります。</li>
+        </ul>
+        <p>出典: <a href="https://dl.ndl.go.jp/" target="_blank" rel="noopener">国立国会図書館デジタルコレクション</a> ／ 公開範囲の説明は同サイト「公開範囲と閲覧の方法」に基づきます。</p>
+        <p>このページの最終更新: 2026年12月8日（表示確認版）</p>
+      </footer>
+    </main>
+
+    <script>
+    (function(){
+      "use strict";
+      try {
+      // access: "net" = インターネット公開（登録なし）, "personal" = 図書館・個人送信（無料登録）
+      // url が pid のものは資料ページへ直接、その他は NDL デジタルコレクションの検索結果へリンクします。
+      var ITEMS = [
+        {title:"鶉籠（うずらかご）", note:"『坊っちゃん』『草枕』収録", author:"夏目漱石", kana:"なつめそうせき", publisher:"春陽堂", year:1907, genre:"小説", access:"net", url:"https://dl.ndl.go.jp/pid/885509"},
+        {title:"吾輩は猫である", note:"漱石の長編デビュー作", author:"夏目漱石", kana:"なつめそうせき", publisher:"大倉書店・服部書店", year:1905, genre:"小説", access:"net", q:"吾輩は猫である 夏目漱石"},
+        {title:"こころ", note:"「先生と私」ほか三部構成", author:"夏目漱石", kana:"なつめそうせき", publisher:"岩波書店", year:1914, genre:"小説", access:"personal", q:"こころ 夏目漱石 岩波書店"},
+        {title:"それから", note:"前期三部作のひとつ", author:"夏目漱石", kana:"なつめそうせき", publisher:"朝日新聞社", year:1910, genre:"小説", access:"personal", q:"それから 夏目漱石"},
+        {title:"三四郎", note:"前期三部作のひとつ", author:"夏目漱石", kana:"なつめそうせき", publisher:"朝日新聞社", year:1909, genre:"小説", access:"personal", q:"三四郎 夏目漱石"},
+        {title:"一葉全集", note:"『たけくらべ』『にごりえ』『十三夜』収録", author:"樋口一葉", kana:"ひぐちいちよう", publisher:"博文館", year:1911, genre:"小説", access:"net", url:"https://dl.ndl.go.jp/pid/1088069"},
+        {title:"たけくらべ・十三夜", note:"一葉の代表作2編", author:"樋口一葉", kana:"ひぐちいちよう", publisher:"ポプラ社", year:1966, genre:"小説", access:"personal", url:"https://dl.ndl.go.jp/pid/1656021"},
+        {title:"浮雲", note:"日本近代小説の出発点とされる作品", author:"二葉亭四迷", kana:"ふたばていしめい", publisher:"金港堂", year:1887, genre:"小説", access:"net", q:"浮雲 二葉亭四迷"},
+        {title:"金色夜叉", note:"熱海の場面で知られる長編", author:"尾崎紅葉", kana:"おざきこうよう", publisher:"春陽堂", year:1903, genre:"小説", access:"net", q:"金色夜叉 尾崎紅葉"},
+        {title:"五重塔", note:"職人の意地を描く短編", author:"幸田露伴", kana:"こうだろはん", publisher:"博文館", year:1892, genre:"小説", access:"net", q:"五重塔 幸田露伴"},
+        {title:"水沫集（みなわしゅう）", note:"処女作集。『舞姫』収録", author:"森鴎外", kana:"もりおうがい", publisher:"春陽堂", year:1892, genre:"小説", access:"net", q:"水沫集 森鴎外"},
+        {title:"山椒大夫", note:"歴史小説の短編", author:"森鴎外", kana:"もりおうがい", publisher:"新潮社", year:1915, genre:"小説", access:"personal", q:"山椒大夫 森鴎外"},
+        {title:"羅生門", note:"短編集。表題作のほか『鼻』収録", author:"芥川龍之介", kana:"あくたがわりゅうのすけ", publisher:"阿蘭陀書房", year:1917, genre:"短編", access:"personal", q:"羅生門 芥川龍之介 阿蘭陀書房"},
+        {title:"将軍：他八篇", note:"『羅生門』『鼻』『藪の中』など9編収録", author:"芥川龍之介", kana:"あくたがわりゅうのすけ", publisher:"新潮社", year:1922, genre:"短編", access:"net", url:"https://dl.ndl.go.jp/pid/936266"},
+        {title:"走れメロス", note:"短編集。表題作収録", author:"太宰治", kana:"だざいおさむ", publisher:"新潮社", year:1940, genre:"短編", access:"personal", q:"走れメロス 太宰治 新潮社"},
+        {title:"注文の多い料理店", note:"賢治の童話集", author:"宮沢賢治", kana:"みやざわけんじ", publisher:"杜陵出版部", year:1924, genre:"児童・童話", access:"net", q:"注文の多い料理店 宮沢賢治"},
+        {title:"宮沢賢治全集 第3巻", note:"『銀河鉄道の夜』収録", author:"宮沢賢治", kana:"みやざわけんじ", publisher:"文圃堂書店", year:1934, genre:"児童・童話", access:"personal", q:"宮沢賢治全集 銀河鉄道の夜"},
+        {title:"一房の葡萄", note:"少年を描いた短編・童話集", author:"有島武郎", kana:"ありしまたけお", publisher:"叢文閣", year:1922, genre:"児童・童話", access:"personal", q:"一房の葡萄 有島武郎"},
+        {title:"若菜集", note:"藤村の第一詩集", author:"島崎藤村", kana:"しまざきとうそん", publisher:"春陽堂", year:1897, genre:"詩歌", access:"net", q:"若菜集 島崎藤村"},
+        {title:"みだれ髪", note:"晶子の第一歌集", author:"与謝野晶子", kana:"よさのあきこ", publisher:"東京新詩社", year:1901, genre:"詩歌", access:"net", q:"みだれ髪 与謝野晶子"},
+        {title:"万葉集", note:"現存する最古の歌集。NDLに複数の旧版・古典籍あり", author:"大伴家持 ほか（編）", kana:"おおとものやかもち", publisher:"—", year:null, genre:"古典", access:"net", q:"万葉集"},
+        {title:"枕草子", note:"「春はあけぼの」で知られる随筆", author:"清少納言", kana:"せいしょうなごん", publisher:"岩波書店", year:null, genre:"古典", access:"net", q:"枕草子 清少納言"},
+        {title:"徒然草", note:"兼好法師の随筆", author:"兼好法師", kana:"けんこうほうし", publisher:"岩波書店", year:null, genre:"古典", access:"net", q:"徒然草 兼好法師"},
+        {title:"方丈記", note:"無常観で知られる随筆", author:"鴨長明", kana:"かものちょうめい", publisher:"岩波書店", year:null, genre:"古典", access:"net", q:"方丈記 鴨長明"},
+        {title:"学問のすすめ", note:"明治文化叢書版。「天は人の上に人を造らず…」", author:"福沢諭吉", kana:"ふくざわゆきち", publisher:"日本評論社", year:1941, genre:"思想・教育", access:"net", url:"https://dl.ndl.go.jp/pid/1276936"},
+        {title:"福翁自伝", note:"諭吉の自伝", author:"福沢諭吉", kana:"ふくざわゆきち", publisher:"時事新報社", year:1899, genre:"歴史・伝記", access:"net", q:"福翁自伝 福沢諭吉"},
+        {title:"窮理図解", note:"物理学の啓蒙書", author:"福沢諭吉", kana:"ふくざわゆきち", publisher:"慶應義塾出版局", year:1868, genre:"科学・実用", access:"net", q:"窮理図解 福沢諭吉"},
+        {title:"武士道", note:"矢内原忠雄訳、岩波文庫版", author:"新渡戸稲造", kana:"にとべいなぞう", publisher:"岩波書店", year:1938, genre:"思想・教育", access:"personal", q:"武士道 新渡戸稲造 岩波文庫"},
+        {title:"茶の本", note:"村岡博訳、岩波文庫版。日本文化を英語で説いた名著の翻訳", author:"岡倉天心", kana:"おかくらてんしん", publisher:"岩波書店", year:1929, genre:"随筆・芸術", access:"personal", q:"茶の本 岡倉天心 岩波文庫"},
+        {title:"解体新書", note:"『ターヘル・アナトミア』の翻訳書", author:"杉田玄白 ほか（訳）", kana:"すぎたげんぱく", publisher:"須原屋市兵衛", year:1774, genre:"科学・実用", access:"net", q:"解体新書 杉田玄白"}
+      ];
+
+      var GENRES = [];
+      ITEMS.forEach(function(it){ if (GENRES.indexOf(it.genre) === -1) GENRES.push(it.genre); });
+
+      var state = { q:"", genre:"", access:"", sortKey:"author", dir:1 };
+
+      var tbody = document.getElementById("tbody");
+      var countEl = document.getElementById("count");
+      var emptyEl = document.getElementById("empty");
+      var qInput = document.getElementById("q");
+      var clearBtn = document.getElementById("clearQ");
+      var sortSel = document.getElementById("sortKey");
+      var accessSel = document.getElementById("accessFilter");
+      var dirBtn = document.getElementById("dirBtn");
+      var chipsWrap = document.getElementById("genreChips");
+
+      var collator = new Intl.Collator("ja", { numeric:true });
+
+      function ndlSearchUrl(keyword){
+        return "https://dl.ndl.go.jp/ja/search" + (keyword ? "?query=" + encodeURIComponent(keyword) : "");
+      }
+      function itemUrl(it){
+        if (it.url) return it.url;
+        return ndlSearchUrl(it.q || it.title);
+      }
+      function accessLabel(a){ return a === "net" ? "インターネット公開" : "個人送信"; }
+
+      // ジャンルのチップを作る（静的HTMLに既にある場合は作らない）
+      if (!chipsWrap.querySelector("button.chip")) {
+      var allChip = document.createElement("button");
+      allChip.type = "button"; allChip.className = "chip"; allChip.textContent = "すべて";
+      allChip.setAttribute("aria-pressed","true"); allChip.dataset.genre = "";
+      chipsWrap.appendChild(allChip);
+      GENRES.forEach(function(g){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = g;
+        b.setAttribute("aria-pressed","false"); b.dataset.genre = g;
+        chipsWrap.appendChild(b);
+      });
+      }
+      chipsWrap.addEventListener("click", function(e){
+        var btn = e.target.closest("button.chip"); if(!btn) return;
+        state.genre = btn.dataset.genre;
+        chipsWrap.querySelectorAll("button.chip").forEach(function(c){
+          c.setAttribute("aria-pressed", c === btn ? "true" : "false");
+        });
+        render();
+      });
+
+      function getFiltered(){
+        var q = state.q.trim().toLowerCase();
+        var list = ITEMS.filter(function(it){
+          if (state.genre && it.genre !== state.genre) return false;
+          if (state.access && it.access !== state.access) return false;
+          if (q){
+            var hay = (it.title + " " + (it.note||"") + " " + it.author + " " + it.kana + " " + it.publisher + " " + it.genre + " " + (it.year||"")).toLowerCase();
+            var words = q.split(/\s+/);
+            for (var i=0;i<words.length;i++){ if (hay.indexOf(words[i]) === -1) return false; }
+          }
+          return true;
+        });
+        var k = state.sortKey, d = state.dir;
+        list.sort(function(a,b){
+          var r = 0;
+          if (k === "author") r = collator.compare(a.kana, b.kana) || collator.compare(a.title, b.title);
+          else if (k === "publisher") r = collator.compare(a.publisher, b.publisher) || collator.compare(a.title, b.title);
+          else if (k === "genre") r = collator.compare(a.genre, b.genre) || collator.compare(a.kana, b.kana);
+          else if (k === "title") r = collator.compare(a.title, b.title);
+          else if (k === "year") r = ((a.year||99999) - (b.year||99999)) || collator.compare(a.title, b.title);
+          else if (k === "access") r = collator.compare(a.access, b.access) || collator.compare(a.title, b.title);
+          return r * d;
+        });
+        return list;
+      }
+
+      function updateHeaders(){
+        document.querySelectorAll("thead th[data-key]").forEach(function(th){
+          var key = th.getAttribute("data-key");
+          var arrow = th.querySelector(".arrow");
+          if (key === state.sortKey){
+            th.setAttribute("aria-sort", state.dir === 1 ? "ascending" : "descending");
+            arrow.textContent = state.dir === 1 ? "↑" : "↓";
+          } else {
+            th.setAttribute("aria-sort","none"); arrow.textContent = "";
+          }
+        });
+        dirBtn.textContent = state.dir === 1 ? "昇順 ↑" : "降順 ↓";
+        sortSel.value = state.sortKey;
+      }
+
+      function render(){
+        var list = getFiltered();
+        // 先に新しい行を全部組み立ててから差し替える（途中で止まっても既存の表示は消えない）
+        var frag = document.createDocumentFragment();
+        list.forEach(function(it){
+          var tr = document.createElement("tr");
+
+          var tdT = document.createElement("td"); tdT.className = "c-title";
+          var spanT = document.createElement("span"); spanT.className = "t-title"; spanT.textContent = it.title;
+          tdT.appendChild(spanT);
+          if (it.note){ var n = document.createElement("span"); n.className = "t-note"; n.textContent = it.note; tdT.appendChild(n); }
+          tr.appendChild(tdT);
+
+          var tdA = document.createElement("td"); tdA.className = "c-meta";
+          tdA.innerHTML = '<span class="lbl">著者:</span>'; tdA.appendChild(document.createTextNode(it.author));
+          tr.appendChild(tdA);
+
+          var tdP = document.createElement("td"); tdP.className = "c-meta";
+          tdP.innerHTML = '<span class="lbl">出版社:</span>'; tdP.appendChild(document.createTextNode(it.publisher));
+          tr.appendChild(tdP);
+
+          var tdY = document.createElement("td"); tdY.className = "c-meta t-year";
+          tdY.innerHTML = '<span class="lbl">刊年:</span>'; tdY.appendChild(document.createTextNode(it.year ? String(it.year) + "年" : "—"));
+          tr.appendChild(tdY);
+
+          var tdG = document.createElement("td"); tdG.className = "c-meta";
+          tdG.innerHTML = '<span class="lbl">ジャンル:</span>'; tdG.appendChild(document.createTextNode(it.genre));
+          tr.appendChild(tdG);
+
+          var tdAcc = document.createElement("td"); tdAcc.className = "c-meta";
+          var badge = document.createElement("span");
+          badge.className = "badge " + (it.access === "net" ? "badge-free" : "badge-reg");
+          badge.textContent = accessLabel(it.access);
+          tdAcc.appendChild(badge);
+          tr.appendChild(tdAcc);
+
+          var tdR = document.createElement("td"); tdR.className = "c-read";
+          var a = document.createElement("a");
+          a.className = "read-link"; a.href = itemUrl(it); a.target = "_blank"; a.rel = "noopener";
+          a.textContent = "読む ↗";
+          tdR.appendChild(a);
+          tr.appendChild(tdR);
+
+          frag.appendChild(tr);
+        });
+        tbody.innerHTML = "";
+        tbody.appendChild(frag);
+        emptyEl.hidden = list.length !== 0;
+        var qTrim = state.q.trim();
+        var emptyNdl = document.getElementById("emptyNdl");
+        if (emptyNdl){
+          emptyNdl.href = ndlSearchUrl(qTrim);
+          emptyNdl.textContent = qTrim ? ("NDL全体で「" + qTrim + "」を検索する ↗") : "NDL全体で検索する ↗";
+        }
+        countEl.innerHTML = "全 <strong>" + ITEMS.length + "</strong> 件中 <strong>" + list.length + "</strong> 件を表示" +
+          (state.genre ? "（ジャンル: " + state.genre + "）" : "") +
+          (qTrim ? "（検索: 「" + qTrim.replace(/</g,"&lt;") + "」）" : "");
+        if (qTrim){
+          var ndlLink = document.createElement("a");
+          ndlLink.href = ndlSearchUrl(qTrim);
+          ndlLink.target = "_blank"; ndlLink.rel = "noopener";
+          ndlLink.textContent = "NDL全体（約678万点）で「" + qTrim + "」を検索 ↗";
+          countEl.appendChild(document.createTextNode("　"));
+          countEl.appendChild(ndlLink);
+        }
+        updateHeaders();
+      }
+
+      qInput.addEventListener("input", function(){
+        state.q = qInput.value;
+        clearBtn.classList.toggle("show", qInput.value.length > 0);
+        render();
+      });
+      clearBtn.addEventListener("click", function(){
+        qInput.value = ""; state.q = ""; clearBtn.classList.remove("show"); render(); qInput.focus();
+      });
+      sortSel.addEventListener("change", function(){ state.sortKey = sortSel.value; render(); });
+      accessSel.addEventListener("change", function(){ state.access = accessSel.value; render(); });
+      dirBtn.addEventListener("click", function(){ state.dir = state.dir * -1; render(); });
+      document.querySelectorAll("thead th[data-key] button").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var key = btn.parentElement.getAttribute("data-key");
+          if (state.sortKey === key) state.dir = state.dir * -1;
+          else { state.sortKey = key; state.dir = 1; }
+          render();
+        });
+      });
+      document.getElementById("resetBtn").addEventListener("click", function(){
+        state.q = ""; qInput.value = ""; clearBtn.classList.remove("show");
+        state.genre = ""; state.access = ""; accessSel.value = "";
+        chipsWrap.querySelectorAll("button.chip").forEach(function(c){
+          c.setAttribute("aria-pressed", c.dataset.genre === "" ? "true" : "false");
+        });
+        render();
+      });
+
+      // 初期表示は静的HTMLに埋め込んだ30件をそのまま使う。
+      // 読み込み直後に render() で表を消して作り直すことはしない
+      // （スクリプトが途中で止まる環境でも一覧が消えないようにするため）。
+      // render() は検索・並べ替え・チップなどのユーザー操作時にだけ呼ばれる。
+      } catch (err) {
+        if (window.console && console.warn) console.warn("絞り込み機能の初期化に失敗しました。一覧はそのまま表示されます。", err);
+      }
+    })();
+    </script>
+  </body>
+</html>
